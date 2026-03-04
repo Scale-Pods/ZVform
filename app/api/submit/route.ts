@@ -28,8 +28,6 @@ export async function POST(request: Request): Promise<Response> {
     outbound.append("name", payload.name);
     outbound.append("email", payload.email);
     outbound.append("role", payload.role);
-    if (payload.company) outbound.append("company", payload.company);
-    if (payload.phone) outbound.append("phone", payload.phone);
     outbound.append("answers", JSON.stringify(payload.answers));
     outbound.append("files", JSON.stringify(payload.files));
 

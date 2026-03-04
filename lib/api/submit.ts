@@ -19,8 +19,6 @@ export async function forwardToWebhook(
       name: payload.name,
       email: payload.email,
       role: payload.role,
-      company: payload.company,
-      phone: payload.phone,
       answers: payload.answers,
       files: files.map((f) => f.name)
     })

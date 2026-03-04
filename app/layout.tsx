@@ -18,7 +18,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body>
         <ThemeProvider>
-          <Shell>{children}</Shell>
+          {children}
         </ThemeProvider>
       </body>
     </html>

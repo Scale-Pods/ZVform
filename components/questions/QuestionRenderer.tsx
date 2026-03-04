@@ -1,6 +1,7 @@
+"use client";
+
 import { Controller, type Control } from "react-hook-form";
 import { motion } from "framer-motion";
-import { Toggle } from "@/components/ui/toggle";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -41,217 +42,179 @@ export function QuestionRenderer({
     <motion.section
       key={question.id}
       layout
-      initial={{ opacity: 0, x: 32 }}
+      initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -32 }}
-      transition={{ duration: 0.38, ease: [0.21, 0.8, 0.32, 1] }}
-      className="glass-panel relative overflow-hidden rounded-2xl border"
+      exit={{ opacity: 0, x: -20 }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
+      className="w-full"
     >
-      <div className="relative z-10 p-6 sm:p-8">
-        <div className="mb-5 flex items-start justify-between gap-4">
-          <div>
-            <p className="field-label mb-1">
-              Step 2 of 2 · Question {index + 1}/{total}
-            </p>
-            <h2 className="text-lg font-semibold text-foreground sm:text-xl">
-              {question.question}
-            </h2>
-            {question.placeholder && (
-              <p className="mt-1 text-sm text-muted-foreground">
-                {question.placeholder}
-              </p>
-            )}
-          </div>
-          <div className="logo-container hidden items-center gap-2 rounded-full border bg-white px-3 py-1.5 text-[0.6rem] tracking-[0.15em] text-slate-900 font-bold sm:inline-flex shadow-sm">
-            <img
-              src="https://zvsteels.com/assets/img/zv_logo.png"
-              alt=""
-              className="h-3 w-3 object-contain"
-            />
-            <span>INDUSTRIAL FIT CHECK</span>
-          </div>
-        </div>
+      <div className="mb-6 text-center">
+        <p className="text-[0.65rem] font-bold uppercase tracking-widest text-blue-500/80 mb-1">
+          Question {index + 1} of {total}
+        </p>
+        <h2 className="text-xl font-bold text-white">
+          {question.question}
+        </h2>
+      </div>
 
-        <div className="mb-8 h-1 w-full overflow-hidden rounded-full bg-muted/50">
-          <motion.div
-            className="h-full rounded-full bg-primary"
-            initial={{ width: `${(index / total) * 100}%` }}
-            animate={{ width: `${((index + 1) / total) * 100}%` }}
-            transition={{ duration: 0.45, ease: [0.22, 0.8, 0.26, 0.94] }}
-          />
-        </div>
+      <div className="space-y-6">
+        <Controller
+          name={fieldName}
+          control={control}
+          rules={{
+            required: question.required ? "This field is required" : false
+          }}
+          render={({ field }) => {
+            switch (question.type) {
+              case "yesno":
+                const val = field.value as { selection?: string; details?: string } | undefined;
+                return (
+                  <div className="flex flex-col gap-5">
+                    <div className="flex gap-4">
+                      <button
+                        type="button"
+                        onClick={() => field.onChange({ ...val, selection: "yes" })}
+                        className={cn(
+                          "flex-1 rounded-xl border h-12 text-sm font-bold transition-all duration-200 active:scale-95",
+                          val?.selection === "yes"
+                            ? "border-blue-500 bg-blue-600 text-white shadow-lg shadow-blue-900/40"
+                            : "border-slate-800 bg-[#161d2f]/50 text-slate-400 hover:border-blue-500/30 hover:bg-[#161d2f]"
+                        )}
+                      >
+                        Yes
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => field.onChange({ ...val, selection: "no" })}
+                        className={cn(
+                          "flex-1 rounded-xl border h-12 text-sm font-bold transition-all duration-200 active:scale-95",
+                          val?.selection === "no"
+                            ? "border-blue-500 bg-blue-600 text-white shadow-lg shadow-blue-900/40"
+                            : "border-slate-800 bg-[#161d2f]/50 text-slate-400 hover:border-blue-500/30 hover:bg-[#161d2f]"
+                        )}
+                      >
+                        No
+                      </button>
+                    </div>
 
-        <div className="space-y-8">
-          <Controller
-            name={fieldName}
-            control={control}
-            rules={{
-              required: question.required ? "This field is required" : false
-            }}
-            render={({ field }) => {
-              switch (question.type) {
-                case "yesno":
-                  return (
-                    <div className="flex flex-wrap items-center gap-6">
-                      <div className="flex gap-4">
-                        <button
-                          type="button"
-                          onClick={() => field.onChange("yes")}
-                          className={cn(
-                            "rounded-xl border px-6 py-2.5 text-[0.7rem] font-bold tracking-widest uppercase transition-all duration-200 active:scale-95",
-                            field.value === "yes"
-                              ? "border-primary bg-primary text-primary-foreground shadow-lg shadow-primary/20"
-                              : "border-input bg-background/50 text-muted-foreground hover:border-primary/50 hover:bg-background hover:text-foreground"
-                          )}
-                        >
-                          Yes
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => field.onChange("no")}
-                          className={cn(
-                            "rounded-xl border px-6 py-2.5 text-[0.7rem] font-bold tracking-widest uppercase transition-all duration-200 active:scale-95",
-                            field.value === "no"
-                              ? "border-primary bg-primary text-primary-foreground shadow-lg shadow-primary/20"
-                              : "border-input bg-background/50 text-muted-foreground hover:border-primary/50 hover:bg-background hover:text-foreground"
-                          )}
-                        >
-                          No
-                        </button>
+                    {question.allowCustom && (
+                      <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
+                        <label className="text-[0.65rem] font-bold text-slate-500 uppercase tracking-widest ml-1">
+                          Optional Details
+                        </label>
+                        <Textarea
+                          placeholder="Type your answer or provide more context..."
+                          className="bg-[#161d2f]/50 border-slate-800 text-white placeholder:text-slate-600 focus:border-blue-500/50 focus:ring-blue-500/20 min-h-[100px] rounded-xl text-sm"
+                          value={val?.details || ""}
+                          onChange={(e) => field.onChange({ ...val, details: e.target.value })}
+                        />
                       </div>
-                      <span className="text-xs font-medium text-muted-foreground italic">
-                        {field.value === "yes" ? "Selection: Confirmed" : field.value === "no" ? "Selection: Declined" : "Awaiting selection…"}
-                      </span>
-                    </div>
-                  );
-                case "textarea":
-                  return (
-                    <div className="space-y-1.5">
-                      <Textarea
-                        placeholder="Share your detailed response here..."
-                        className="glass-input min-h-[120px]"
-                        hasError={!!error}
-                        {...(field as any)}
-                      />
-                    </div>
-                  );
-                case "number":
-                  return (
-                    <Input
-                      type="number"
-                      className="glass-input"
-                      placeholder={question.placeholder ?? "Enter numerical value"}
+                    )}
+                  </div>
+                );
+              case "textarea":
+                return (
+                  <div className="space-y-1.5">
+                    <Textarea
+                      placeholder={question.placeholder ?? "Type your response..."}
+                      className="bg-[#161d2f]/50 border-slate-800 text-white placeholder:text-slate-600 focus:border-blue-500/50 focus:ring-blue-500/20 min-h-[160px] rounded-xl"
                       hasError={!!error}
                       {...(field as any)}
                     />
-                  );
-                case "file":
-                  return (
-                    <div className="space-y-3">
-                      <div className="relative group">
-                        <input
-                          type="file"
-                          multiple
-                          onChange={(event) => {
-                            const fileList = event.target.files;
-                            if (!fileList) {
-                              field.onChange([]);
-                              return;
-                            }
-                            const files = Array.from(fileList);
-                            field.onChange(files);
-                          }}
-                          className="block w-full cursor-pointer rounded-xl border border-dashed border-input bg-background/30 px-4 py-8 text-[0.65rem] text-muted-foreground shadow-inner hover:border-primary/50 hover:bg-background/50 transition-all duration-300"
-                        />
-                        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2">
-                          <p className="font-bold uppercase tracking-widest text-muted-foreground/60 group-hover:text-primary transition-colors">
-                            {Array.isArray(field.value) && field.value.length > 0 ? `${field.value.length} files selected` : "Click to upload credentials"}
-                          </p>
-                          <p className="text-[0.6rem] text-muted-foreground/40 italic">
-                            PDF, DOCX up to 10MB
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                case "radio":
-                case "select":
-                  return (
-                    <div className="flex flex-wrap gap-3">
-                      {question.options?.map((option) => (
-                        <button
-                          key={option.value}
-                          type="button"
-                          onClick={() => field.onChange(option.value)}
-                          className={cn(
-                            "relative overflow-hidden rounded-full border px-5 py-2.5 text-[0.65rem] font-bold uppercase tracking-[0.12em] transition-all duration-200 active:scale-95",
-                            field.value === option.value
-                              ? "border-primary bg-primary text-primary-foreground shadow-md"
-                              : "border-input bg-background/50 text-muted-foreground hover:border-primary/50 hover:bg-background"
-                          )}
-                        >
-                          <span>{option.label}</span>
-                        </button>
-                      ))}
-                      {question.allowCustom && (
-                        <Input
-                          className="mt-2 min-w-[240px] glass-input"
-                          placeholder="Please specify…"
-                          hasError={!!error}
-                          onChange={(event) =>
-                            field.onChange(event.target.value)
+                  </div>
+                );
+              case "file":
+                return (
+                  <div className="space-y-3">
+                    <div className="relative group">
+                      <input
+                        type="file"
+                        multiple
+                        onChange={(event) => {
+                          const fileList = event.target.files;
+                          if (!fileList) {
+                            field.onChange([]);
+                            return;
                           }
-                        />
-                      )}
+                          const files = Array.from(fileList);
+                          field.onChange(files);
+                        }}
+                        className="block w-full cursor-pointer rounded-xl border-2 border-dashed border-slate-800 bg-[#161d2f]/30 px-4 py-12 text-center text-sm text-slate-500 hover:border-blue-500/50 hover:bg-[#161d2f]/50 transition-all duration-300"
+                      />
+                      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2">
+                        <p className="font-bold text-slate-400 group-hover:text-blue-400 transition-colors">
+                          {Array.isArray(field.value) && field.value.length > 0 
+                            ? `${field.value.length} files selected` 
+                            : "Upload your resume"}
+                        </p>
+                        <p className="text-[0.65rem] text-slate-600">
+                          PDF, DOCX up to 10MB
+                        </p>
+                      </div>
                     </div>
-                  );
-                case "custom":
-                case "text":
-                default:
-                  return (
-                    <Input
-                      placeholder={question.placeholder ?? "Type your answer"}
-                      hasError={!!error}
-                      {...(field as any)}
-                    />
-                  );
-              }
-            }}
-          />
+                  </div>
+                );
+              case "radio":
+              case "select":
+                return (
+                  <div className="grid grid-cols-1 gap-3">
+                    {question.options?.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => field.onChange(option.value)}
+                        className={cn(
+                          "w-full rounded-xl border h-12 px-6 text-sm font-medium text-left transition-all duration-200 active:scale-[0.98]",
+                          field.value === option.value
+                            ? "border-blue-500 bg-blue-600/10 text-blue-400 shadow-lg shadow-blue-500/5"
+                            : "border-slate-800 bg-[#161d2f]/50 text-slate-400 hover:border-blue-500/30 hover:bg-[#161d2f]"
+                        )}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                );
+              case "number":
+              case "text":
+              default:
+                return (
+                  <Input
+                    placeholder={question.placeholder ?? "Type your answer"}
+                    className="bg-[#161d2f]/50 border-slate-800 text-white placeholder:text-slate-600 focus:border-blue-500/50 focus:ring-blue-500/20 h-12 rounded-xl"
+                    hasError={!!error}
+                    {...(field as any)}
+                  />
+                );
+            }
+          }}
+        />
 
-          {error && (
-            <p className="text-xs text-red-400">
-              {error.message ?? "This field is required"}
-            </p>
-          )}
-        </div>
+        {error && (
+          <p className="text-[0.7rem] font-medium text-red-400 ml-1 mt-1">
+            {error.message ?? "This field is required"}
+          </p>
+        )}
+      </div>
 
-        <div className="steel-divider my-6" />
-
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium">
-            <span className="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,0.2)]" />
-            Responses autosave securely as you type.
-          </div>
-          <div className="flex flex-row-reverse gap-3 sm:flex-row">
-            <Button
-              type="button"
-              onClick={onNext}
-              disabled={isSubmitting}
-              className="min-w-[120px]"
-            >
-              <span>{isLast ? "Submit application" : "Next question"}</span>
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={onBack}
-              className="min-w-[96px]"
-            >
-              <span>Back</span>
-            </Button>
-          </div>
-        </div>
+      <div className="flex gap-3 mt-8">
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={onBack}
+          disabled={index === 0}
+          className="h-12 px-6 text-slate-400 hover:text-white hover:bg-slate-800/50 rounded-xl font-bold transition-all"
+        >
+          Back
+        </Button>
+        <Button
+          type="button"
+          onClick={onNext}
+          disabled={isSubmitting}
+          className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold h-12 rounded-xl transition-all shadow-lg shadow-blue-900/40"
+        >
+          {isLast ? "Complete Application" : "Next"}
+        </Button>
       </div>
     </motion.section>
   );

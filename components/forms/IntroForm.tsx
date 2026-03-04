@@ -11,7 +11,7 @@ import { useAutosaveForm } from "@/lib/hooks/useAutosaveForm";
 const introSchema = z.object({
   name: z.string().min(2, "Name is required"),
   email: z.string().email("Enter a valid email"),
-  role: z.string().min(2, "Role is required")
+  role: z.string().min(2, "Role is required"),
 });
 
 export type IntroFormValues = z.infer<typeof introSchema>;
@@ -26,9 +26,9 @@ export function IntroForm({ onNext }: IntroFormProps): JSX.Element {
     defaultValues: {
       name: "",
       email: "",
-      role: ""
+      role: "",
     },
-    mode: "onBlur"
+    mode: "onBlur",
   });
 
   useAutosaveForm({ form, storageKey: "zv-intro-form" });
@@ -36,7 +36,7 @@ export function IntroForm({ onNext }: IntroFormProps): JSX.Element {
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting }
+    formState: { errors, isSubmitting },
   } = form;
 
   const onSubmit = (data: IntroFormValues): void => {
@@ -45,123 +45,104 @@ export function IntroForm({ onNext }: IntroFormProps): JSX.Element {
 
   return (
     <motion.section
-      layout
-      initial={{ opacity: 0, y: 18, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -16, scale: 0.98 }}
-      transition={{ duration: 0.45, ease: [0.21, 0.8, 0.32, 1] }}
-      className="mx-auto max-w-xl"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease: "easeOut" }}
+      className="mx-auto w-full max-w-2xl"
     >
-      <div className="glass-panel relative overflow-hidden rounded-2xl border">
-        <div className="relative z-10 p-6 sm:p-8">
-          <div className="mb-6 flex items-start justify-between gap-4">
-            <div>
-              <p className="field-label mb-1">Step 1 of 2</p>
-              <h1 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-                Tell us about yourself
-              </h1>
-              <p className="mt-1 text-sm text-muted-foreground font-medium">
-                Basic information to start your evaluation.
-              </p>
-            </div>
-            <div className="logo-container hidden h-12 w-12 items-center justify-center overflow-hidden rounded-xl border bg-white shadow-md sm:flex">
-              <img
-                src="https://zvsteels.com/assets/img/zv_logo.png"
-                alt="Logo"
-                className="h-8 w-8 object-contain"
-              />
-            </div>
-          </div>
+      {/* Logo Header */}
+      <div className="mb-12 flex justify-center">
+        <img
+          src="https://zvsteels.com/assets/img/zv_logo.png"
+          alt="ZV Logo"
+          className="h-24 w-24 object-contain mix-blend-lighten"
+        />
+      </div>
 
-          <div className="mb-8 h-1 w-full overflow-hidden rounded-full bg-muted/50">
-            <motion.div
-              className="h-full rounded-full bg-primary"
-              initial={{ width: "0%" }}
-              animate={{ width: "50%" }}
-              transition={{ duration: 0.6, ease: [0.22, 0.8, 0.26, 0.94] }}
-            />
-          </div>
-
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            className="mt-4 space-y-8"
-          >
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground/80" htmlFor="name">
-                  Full Name
-                </label>
-                {errors.name && (
-                  <p className="text-[0.65rem] font-medium text-destructive">
-                    {errors.name.message ?? "Required"}
-                  </p>
-                )}
-              </div>
-              <Input
-                id="name"
-                autoComplete="name"
-                className="glass-input"
-                placeholder="Enter your full name"
-                {...(register("name"))}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground/80" htmlFor="email">
-                  Work Email
-                </label>
-                {errors.email && (
-                  <p className="text-[0.65rem] font-medium text-destructive">
-                    {errors.email.message ?? "Required"}
-                  </p>
-                )}
-              </div>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                className="glass-input"
-                placeholder="name@company.com"
-                {...(register("email"))}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground/80" htmlFor="role">
-                  Role Applying For
-                </label>
-                {errors.role && (
-                  <p className="text-[0.65rem] font-medium text-destructive">
-                    {errors.role.message ?? "Required"}
-                  </p>
-                )}
-              </div>
-              <Input
-                id="role"
-                className="glass-input"
-                placeholder="e.g. Production Manager"
-                {...(register("role"))}
-              />
-            </div>
-
-            <div className="steel-divider my-3" />
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-[0.7rem] text-muted-foreground font-medium italic">
-                * Your information is used only for hiring decisions.
-              </p>
-              <Button
-                type="submit"
-                className="w-full sm:w-auto"
-                disabled={isSubmitting}
-              >
-                <span>Get started</span>
-              </Button>
-            </div>
-          </form>
+      <div className="glass-panel relative overflow-hidden rounded-3xl border border-blue-900/30 bg-[#0a0f1c]/80 backdrop-blur-xl p-8 shadow-2xl">
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold tracking-tight text-white mb-2">
+            Tell us about yourself
+          </h1>
+          <p className="text-sm text-slate-400 font-medium">
+            Basic information to start your evaluation.
+          </p>
         </div>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+          <div className="space-y-2">
+            <label
+              className="text-xs font-semibold text-slate-300 ml-1"
+              htmlFor="name"
+            >
+              Full Name <span className="text-blue-500">*</span>
+            </label>
+            <Input
+              id="name"
+              className="bg-[#161d2f]/50 border-slate-800 text-white placeholder:text-slate-600 focus:border-blue-500/50 focus:ring-blue-500/20 h-12 rounded-xl"
+              placeholder="John Doe"
+              {...register("name")}
+            />
+            {errors.name && (
+              <p className="text-[0.7rem] font-medium text-destructive ml-1">
+                {errors.name.message}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <label
+              className="text-xs font-semibold text-slate-300 ml-1"
+              htmlFor="email"
+            >
+              Email Address <span className="text-blue-500">*</span>
+            </label>
+            <Input
+              id="email"
+              type="email"
+              className="bg-[#161d2f]/50 border-slate-800 text-white placeholder:text-slate-600 focus:border-blue-500/50 focus:ring-blue-500/20 h-12 rounded-xl"
+              placeholder="john@example.com"
+              {...register("email")}
+            />
+            {errors.email && (
+              <p className="text-[0.7rem] font-medium text-destructive ml-1">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <label
+              className="text-xs font-semibold text-slate-300 ml-1"
+              htmlFor="role"
+            >
+              Role Applying For <span className="text-blue-500">*</span>
+            </label>
+            <Input
+              id="role"
+              className="bg-[#161d2f]/50 border-slate-800 text-white placeholder:text-slate-600 focus:border-blue-500/50 focus:ring-blue-500/20 h-12 rounded-xl"
+              placeholder="e.g. Production Manager"
+              {...register("role")}
+            />
+            {errors.role && (
+              <p className="text-[0.7rem] font-medium text-destructive ml-1">
+                {errors.role.message}
+              </p>
+            )}
+          </div>
+
+          <Button
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold h-12 rounded-xl transition-all shadow-lg shadow-blue-900/40"
+            disabled={isSubmitting}
+          >
+            Get Started
+          </Button>
+
+          <p className="text-center text-[0.7rem] text-slate-500 font-medium">
+            We respect your privacy. Your information is secure.
+          </p>
+        </form>
       </div>
     </motion.section>
   );

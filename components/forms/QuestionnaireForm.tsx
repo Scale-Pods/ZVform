@@ -10,79 +10,71 @@ import { QuestionRenderer, type QuestionFormValues } from "@/components/question
 import { useAutosaveForm } from "@/lib/hooks/useAutosaveForm";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Loader2, TriangleAlert } from "lucide-react";
+import { SuccessView } from "@/components/forms/SuccessView";
 
 const baseQuestions: QuestionConfig[] = [
   {
-    id: "q1_experience",
+    id: "q_experience",
     question: "Do you have experience in this type of role?",
     type: "yesno",
-    required: true
+    required: true,
+    allowCustom: true,
   },
   {
-    id: "q2_responsibilities",
-    question:
-      "Have you handled similar responsibilities as mentioned in the job description?",
+    id: "q_responsibilities",
+    question: "Have you handled similar responsibilities as mentioned in the job description?",
     type: "yesno",
-    required: true
+    required: true,
+    allowCustom: true,
   },
   {
-    id: "q3_location",
+    id: "q_location",
     question: "Are you comfortable working in our job location?",
     type: "yesno",
-    required: true
+    required: true,
+    allowCustom: true,
   },
   {
-    id: "q4_hours",
+    id: "q_hours",
     question: "Are you comfortable with the working hours mentioned?",
     type: "yesno",
-    required: true
+    required: true,
+    allowCustom: true,
   },
   {
-    id: "q5_targets",
-    question:
-      "Are you willing to work under targets or deadlines (if applicable)?",
+    id: "q_targets",
+    question: "Are you willing to work under targets or deadlines (if applicable)?",
     type: "yesno",
-    required: true
+    required: true,
+    allowCustom: true,
   },
   {
-    id: "q6_notice",
+    id: "q_notice",
     question: "Are you currently serving a notice period?",
     type: "yesno",
-    required: true
+    required: true,
+    allowCustom: true,
   },
   {
-    id: "q7_joining",
+    id: "q_joining",
     question: "Can you join within the required time frame?",
     type: "yesno",
-    required: true
+    required: true,
+    allowCustom: true,
   },
   {
-    id: "q8_salary",
-    question:
-      "Are you comfortable with the salary range offered for this position?",
+    id: "q_salary",
+    question: "Are you comfortable with the salary range offered for this position?",
     type: "yesno",
-    required: true
+    required: true,
+    allowCustom: true,
   },
   {
-    id: "q9_interview",
-    question:
-      "Are you open to attending an in-person or video interview in the next round?",
+    id: "q_interview",
+    question: "Are you open to attending an in-person or video interview in the next round?",
     type: "yesno",
-    required: true
-  },
-  {
-    id: "q10_comment",
-    question: "Anything else we should know about your profile?",
-    type: "textarea",
-    required: false,
-    placeholder: "Share specific achievements, preferences, or expectations."
-  },
-  {
-    id: "q11_resume",
-    question: "Upload your resume or relevant documents.",
-    type: "file",
-    required: false,
-    placeholder: "PDF, DOCX or similar formats are preferred."
+    required: true,
+    allowCustom: true,
   }
 ];
 
@@ -93,6 +85,11 @@ const questionSchemaShape: Record<string, z.ZodTypeAny> = baseQuestions.reduce(
         .array(z.instanceof(File))
         .optional()
         .or(z.undefined());
+    } else if (q.type === "yesno" && q.allowCustom) {
+      acc[q.id] = z.object({
+        selection: z.string().min(1, "Please select Yes or No"),
+        details: z.string().optional()
+      });
     } else if (q.required) {
       acc[q.id] = z.string().min(1, "This field is required");
     } else {
@@ -159,55 +156,51 @@ export function QuestionnaireForm({
   };
 
   const onBack = (): void => {
-    if (stepIndex === 0) return;
-    setStepIndex((prev) => prev - 1);
+    if (stepIndex > 0) {
+      setStepIndex((prev) => prev - 1);
+    }
   };
 
   const onSubmit = async (values: QuestionnaireFormValues): Promise<void> => {
     setStatus("submitting");
     setErrorMessage(null);
 
-    const filesField = values["q11_resume"] as unknown;
-    const files = Array.isArray(filesField) ? (filesField as File[]) : [];
-
-    const answers = baseQuestions
-      .filter((q) => q.id !== "q11_resume")
-      .map((q) => {
-        const raw = values[q.id];
-        let answer = "";
-        if (Array.isArray(raw)) {
-          answer = raw.map(String).join(", ");
-        } else if (raw instanceof FileList) {
-          answer = Array.from(raw)
-            .map((f) => f.name)
-            .join(", ");
-        } else if (raw != null) {
-          answer = String(raw);
-        }
-        return {
-          question: q.question,
-          answer
-        };
-      });
+    const answers = baseQuestions.map((q) => {
+      const raw = values[q.id];
+      let answer = "";
+      
+      if (q.type === "yesno") {
+        const val = raw as { selection?: string; details?: string };
+        const selection = val?.selection || "None";
+        const details = val?.details?.trim();
+        answer = details ? `${selection} - ${details}` : selection;
+      } else if (Array.isArray(raw)) {
+        answer = raw.map(String).join(", ");
+      } else if (raw != null) {
+        answer = String(raw);
+      }
+      
+      return {
+        question: q.question,
+        answer
+      };
+    });
 
     const payload: SubmissionPayload = {
       name: introValues.name,
       email: introValues.email,
       role: introValues.role,
       answers,
-      files: files.map((file) => file.name)
+      files: []
     };
 
     try {
-      const body = new FormData();
-      body.append("json", JSON.stringify(payload));
-      files.forEach((file) => {
-        body.append("files", file, file.name);
-      });
-
       const res = await fetch("/api/submit", {
         method: "POST",
-        body
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
       });
 
       if (!res.ok) {
@@ -215,6 +208,7 @@ export function QuestionnaireForm({
       }
 
       setStatus("success");
+      window.localStorage.setItem("zv-form-submitted", "true");
       window.localStorage.removeItem("zv-intro-form");
       window.localStorage.removeItem("zv-questionnaire-form");
     } catch (error) {
@@ -229,97 +223,74 @@ export function QuestionnaireForm({
   };
 
   if (status === "success") {
-    return (
-      <motion.section
-        layout
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mx-auto max-w-xl"
-      >
-        <div className="glass-panel overflow-hidden rounded-2xl border border-emerald-500/30 shadow-lg shadow-emerald-500/10">
-          <div className="relative p-8 text-center">
-            <div className="mb-6 flex justify-center">
-              <img
-                src="https://zvsteels.com/assets/img/zv_logo.png"
-                alt="ZV Steels"
-                className="h-12 w-12 object-contain"
-              />
-            </div>
-            <motion.div
-              initial={{ scale: 0.6, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 20 }}
-              className="mb-6 flex justify-center"
-            >
-              <div className="relative">
-                <div className="h-16 w-16 rounded-full bg-emerald-500/10" />
-                <CheckCircle2 className="absolute inset-0 m-auto h-10 w-10 text-emerald-500" />
-              </div>
-            </motion.div>
-            <h2 className="text-2xl font-bold text-foreground">
-              Application Received
-            </h2>
-            <p className="mt-3 text-sm text-muted-foreground font-medium leading-relaxed max-w-sm mx-auto">
-              Thank you for your interest in ZV Steels. Your responses have been securely captured and routed to our hiring pipeline.
-            </p>
-          </div>
-        </div>
-      </motion.section>
-    );
+    return <SuccessView />;
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <AnimatePresence mode="wait">
-        <QuestionRenderer
-          key={baseQuestions[stepIndex].id}
-          question={baseQuestions[stepIndex]}
-          index={stepIndex}
-          total={baseQuestions.length}
-          control={control as any}
-          errors={errors as any}
-          onNext={onNext}
-          onBack={onBack}
-          isLast={isLast}
-          isSubmitting={isSubmitting || status === "submitting"}
+    <div className="mx-auto w-full max-w-2xl space-y-4">
+      {/* Logo Header */}
+      <div className="mb-12 flex justify-center">
+        <img
+          src="https://zvsteels.com/assets/img/zv_logo.png"
+          alt="ZV Logo"
+          className="h-24 w-24 object-contain mix-blend-lighten"
         />
-      </AnimatePresence>
+      </div>
+      
+      <div className="glass-panel relative overflow-hidden rounded-3xl border border-blue-900/30 bg-[#0a0f1c]/80 backdrop-blur-xl p-8 shadow-2xl">
+        <AnimatePresence mode="wait">
+          <QuestionRenderer
+            key={baseQuestions[stepIndex].id}
+            question={baseQuestions[stepIndex]}
+            index={stepIndex}
+            total={baseQuestions.length}
+            control={control as any}
+            errors={errors as any}
+            onNext={onNext}
+            onBack={onBack}
+            isLast={isLast}
+            isSubmitting={isSubmitting}
+          />
+        </AnimatePresence>
 
-      {status === "submitting" && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="glass-panel flex items-center gap-3 rounded-xl border border-primary/30 px-4 py-3 text-xs text-foreground font-medium"
-        >
-          <Loader2 className="h-4 w-4 animate-spin text-primary" />
-          <p>Submitting your responses to our secure evaluation pipeline…</p>
-        </motion.div>
-      )}
-
-      {status === "error" && (
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="glass-panel flex items-center justify-between gap-3 rounded-xl border border-destructive/50 bg-destructive/10 px-4 py-3 text-xs text-foreground"
-        >
-          <div className="flex items-center gap-2 font-medium text-destructive">
-            <TriangleAlert className="h-4 w-4" />
-            <p>{errorMessage}</p>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            onClick={() => {
-              setStatus("idle");
-              setErrorMessage(null);
-            }}
+        {status === "submitting" && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#0a101f]/80 backdrop-blur-sm"
           >
-            Try again
-          </Button>
-        </motion.div>
-      )}
+            <Loader2 className="h-10 w-10 animate-spin text-blue-500 mb-4" />
+            <p className="text-white font-bold tracking-tight">
+              Submitting Application...
+            </p>
+          </motion.div>
+        )}
+
+        {status === "error" && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="mt-6 flex flex-col items-center gap-4 rounded-xl border border-red-500/20 bg-red-500/10 p-6 text-center"
+          >
+            <TriangleAlert className="h-8 w-8 text-red-500" />
+            <div>
+              <p className="text-sm font-bold text-red-400">
+                Submission Error
+              </p>
+              <p className="text-xs text-red-400/80 mt-1">
+                {errorMessage}
+              </p>
+            </div>
+            <Button
+              variant="outline"
+              onClick={() => handleSubmit(onSubmit)()}
+              className="border-red-500/50 text-red-400 hover:bg-red-500/10"
+            >
+              Try Again
+            </Button>
+          </motion.div>
+        )}
+      </div>
     </div>
   );
 }
-

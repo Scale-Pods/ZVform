@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { SubmissionPayload } from "@/lib/types/form";
 
-const WEBHOOK_URL = process.env.N8N_WEBHOOK_URL;
+const WEBHOOK_URL = "https://n8n.srv1010832.hstgr.cloud/webhook/558b8c7b-caea-4955-94f9-239c51d0b384";
 
 export async function POST(request: Request): Promise<Response> {
   if (!WEBHOOK_URL) {
@@ -12,35 +12,14 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   try {
-    const formData = await request.formData();
-    const json = formData.get("json");
-
-    if (typeof json !== "string") {
-      return NextResponse.json(
-        { error: "Invalid payload received" },
-        { status: 400 }
-      );
-    }
-
-    const payload = JSON.parse(json) as SubmissionPayload;
-
-    const outbound = new FormData();
-    outbound.append("name", payload.name);
-    outbound.append("email", payload.email);
-    outbound.append("role", payload.role);
-    outbound.append("answers", JSON.stringify(payload.answers));
-    outbound.append("files", JSON.stringify(payload.files));
-
-    const files = formData.getAll("files");
-    files.forEach((file) => {
-      if (file instanceof File) {
-        outbound.append("files", file, file.name);
-      }
-    });
+    const payload = await request.json() as SubmissionPayload;
 
     const res = await fetch(WEBHOOK_URL, {
       method: "POST",
-      body: outbound
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
     });
 
     if (!res.ok) {
@@ -53,11 +32,10 @@ export async function POST(request: Request): Promise<Response> {
 
     return NextResponse.json({ ok: true });
   } catch (error) {
-    console.error(error);
+    console.error("Submission error:", error);
     return NextResponse.json(
       { error: "Unexpected error while submitting" },
       { status: 500 }
     );
   }
 }
-

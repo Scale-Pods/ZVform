@@ -14,67 +14,74 @@ import { SuccessView } from "@/components/forms/SuccessView";
 
 const baseQuestions: QuestionConfig[] = [
   {
+    id: "q_intro",
+    question: "Please introduce yourself briefly.",
+    type: "textarea",
+    required: true,
+    placeholder: "Tell us about your background and key achievements..."
+  },
+  {
     id: "q_experience",
     question: "Do you have experience in this type of role?",
     type: "yesno",
     required: true,
-    allowCustom: true,
+    allowCustom: true
   },
   {
     id: "q_responsibilities",
-    question: "Have you handled similar responsibilities as mentioned in the job description?",
-    type: "yesno",
+    question: "What are your main responsibilities in your current or last job?",
+    type: "textarea",
     required: true,
-    allowCustom: true,
+    placeholder: "Describe your core duties and impact..."
   },
   {
-    id: "q_location",
-    question: "Are you comfortable working in our job location?",
+    id: "q_tools",
+    question: "Do you have experience using the tools or systems required for this role?",
     type: "yesno",
     required: true,
-    allowCustom: true,
+    allowCustom: true
   },
   {
-    id: "q_hours",
-    question: "Are you comfortable with the working hours mentioned?",
-    type: "yesno",
+    id: "q_change_reason",
+    question: "Why are you looking for a job change?",
+    type: "textarea",
     required: true,
-    allowCustom: true,
+    placeholder: "Share your motivations for seeking a new opportunity..."
   },
   {
     id: "q_targets",
-    question: "Are you willing to work under targets or deadlines (if applicable)?",
+    question: "Are you comfortable working under targets or deadlines if required?",
     type: "yesno",
     required: true,
-    allowCustom: true,
+    allowCustom: true
   },
   {
-    id: "q_notice",
-    question: "Are you currently serving a notice period?",
-    type: "yesno",
+    id: "q_challenge",
+    question: "Can you share one challenge you faced at work and how you handled it?",
+    type: "textarea",
     required: true,
-    allowCustom: true,
+    placeholder: "Describe the situation, your actions, and the outcome..."
   },
   {
-    id: "q_joining",
-    question: "Can you join within the required time frame?",
+    id: "q_location_hours",
+    question: "Are you comfortable with the job location and working hours?",
     type: "yesno",
     required: true,
-    allowCustom: true,
+    allowCustom: true
   },
   {
-    id: "q_salary",
-    question: "Are you comfortable with the salary range offered for this position?",
-    type: "yesno",
+    id: "q_salary_notice",
+    question: "What is your current salary, expected salary, and notice period?",
+    type: "textarea",
     required: true,
-    allowCustom: true,
+    placeholder: "E.g. Current: X, Expected: Y, Notice: Z days"
   },
   {
-    id: "q_interview",
-    question: "Are you open to attending an in-person or video interview in the next round?",
+    id: "q_next_round",
+    question: "If shortlisted, would you be available for the next round of interview?",
     type: "yesno",
     required: true,
-    allowCustom: true,
+    allowCustom: true
   }
 ];
 

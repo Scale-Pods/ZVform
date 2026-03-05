@@ -36,7 +36,7 @@ export default function FormPage(): JSX.Element {
       <div className="absolute top-1/2 left-0 -translate-y-1/2 w-96 h-96 bg-blue-600/10 rounded-full blur-[120px] -z-10" />
       <div className="absolute top-1/2 right-0 -translate-y-1/2 w-96 h-96 bg-blue-600/5 rounded-full blur-[120px] -z-10" />
       
-      <div className="w-full max-w-2xl z-10">
+      <div className="w-full max-w-4xl z-10 transition-all duration-500">
         <AnimatePresence mode="wait">
           {!introValues ? (
             <IntroForm

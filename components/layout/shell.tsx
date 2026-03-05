@@ -12,21 +12,19 @@ export function Shell({ children }: ShellProps): JSX.Element {
     <div className="flex min-h-screen flex-col bg-background transition-colors duration-300">
       <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-md">
         <div className="container flex h-16 items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="logo-container relative h-9 w-9 overflow-hidden rounded-lg border bg-white shadow-sm">
+          <Link href="/" className="flex items-center gap-4">
+            <div className="logo-container relative h-12 w-12 overflow-hidden rounded-xl border bg-white shadow-sm transition-all duration-300 hover:shadow-md">
               <Image
                 src="https://zvsteels.com/assets/img/zv_logo.png"
                 alt="ZV Steels"
                 fill
-                sizes="36px"
-                className="object-contain p-1"
+                sizes="48px"
+                className="object-contain p-1.5"
+                priority
               />
             </div>
             <div className="flex flex-col leading-tight">
-              <span className="text-sm font-bold tracking-[0.2em] text-foreground">
-                ZV STEELS
-              </span>
-              <span className="text-[0.65rem] uppercase tracking-[0.15em] text-muted-foreground font-medium">
+              <span className="text-[0.7rem] uppercase tracking-[0.25em] text-muted-foreground font-semibold">
                 Industrial Talent Intake
               </span>
             </div>

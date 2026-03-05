@@ -228,15 +228,6 @@ export function QuestionnaireForm({
 
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4">
-      {/* Logo Header */}
-      <div className="mb-12 flex justify-center">
-        <img
-          src="https://zvsteels.com/assets/img/zv_logo.png"
-          alt="ZV Logo"
-          className="h-24 w-24 object-contain mix-blend-lighten"
-        />
-      </div>
-      
       <div className="glass-panel relative overflow-hidden rounded-3xl border border-blue-900/30 bg-[#0a0f1c]/80 backdrop-blur-xl p-8 shadow-2xl">
         <AnimatePresence mode="wait">
           <QuestionRenderer

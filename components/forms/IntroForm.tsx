@@ -48,7 +48,8 @@ export function IntroForm({ onNext }: IntroFormProps): JSX.Element {
     async function fetchCampaigns() {
       setIsFetching(true);
       try {
-        const res = await fetch("https://n8n.srv1010832.hstgr.cloud/webhook/d1633660-82e0-4947-851d-376646ee42ae");
+        const url = process.env.NEXT_PUBLIC_N8N_CAMPAIGNS_URL || "https://n8n.srv1010832.hstgr.cloud/webhook/d1633660-82e0-4947-851d-376646ee42ae";
+        const res = await fetch(url);
         if (!res.ok) throw new Error("Failed to fetch");
         const text = await res.text();
         console.log("Raw campaign response:", text);
